@@ -1,0 +1,603 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WiFi Billing • SwiftNet</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b1a2e 0%, #1b2f44 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 48px;
+            padding: 28px 20px 32px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.2s;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            padding: 0 6px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+        }
+
+        .logo i {
+            font-size: 28px;
+            color: #4fd1c5;
+            filter: drop-shadow(0 0 6px #4fd1c5);
+        }
+
+        .logo span {
+            font-weight: 700;
+            font-size: 22px;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff, #b0e0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .till-badge {
+            background: #1e3a5f;
+            padding: 8px 14px;
+            border-radius: 100px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(79, 209, 197, 0.4);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            font-size: 14px;
+            font-weight: 600;
+            color: #a0d8ef;
+        }
+
+        .till-badge i {
+            font-size: 16px;
+            color: #4fd1c5;
+        }
+
+        .till-badge strong {
+            color: white;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: #0b1f2f;
+            padding: 2px 10px;
+            border-radius: 100px;
+            margin-left: 4px;
+        }
+
+        .status {
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 100px;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 15px;
+            color: #cbd5e1;
+        }
+
+        .status-left i {
+            color: #4fd1c5;
+            margin-right: 8px;
+        }
+
+        .status-right {
+            background: #0f2a3b;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #e2e8f0;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-right i {
+            color: #fbbf24;
+        }
+
+        .section-title {
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin: 16px 0 12px 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title i {
+            color: #4fd1c5;
+            font-size: 14px;
+        }
+
+        .packages-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .package {
+            background: rgba(20, 40, 55, 0.75);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 16px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.15s ease;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .package:hover {
+            background: rgba(30, 58, 75, 0.9);
+            border-color: rgba(79, 209, 197, 0.5);
+            transform: scale(1.01);
+        }
+
+        .package.selected {
+            border-color: #4fd1c5;
+            background: rgba(26, 60, 77, 0.9);
+            box-shadow: 0 0 0 2px #4fd1c5, 0 10px 25px rgba(79, 209, 197, 0.3);
+        }
+
+        .package-left {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .package-name {
+            font-weight: 700;
+            font-size: 18px;
+            color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .package-name i {
+            color: #4fd1c5;
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .package-detail {
+            font-size: 14px;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .package-detail .bonus {
+            background: #2d4b5e;
+            padding: 2px 10px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #bbf7d0;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .package-detail .bonus i {
+            font-size: 10px;
+            color: #86efac;
+        }
+
+        .package-price {
+            font-weight: 800;
+            font-size: 24px;
+            color: #fff;
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .package-price small {
+            font-size: 14px;
+            font-weight: 500;
+            color: #94a3b8;
+            margin-left: 2px;
+        }
+
+        .package-price .currency {
+            font-size: 16px;
+            color: #4fd1c5;
+            font-weight: 600;
+            margin-right: 2px;
+        }
+
+        .purchase-area {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 28px;
+            padding: 20px 16px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .selected-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            color: #e2e8f0;
+            font-size: 15px;
+        }
+
+        .selected-summary span:first-child i {
+            color: #4fd1c5;
+            margin-right: 6px;
+        }
+
+        .selected-summary .price-tag {
+            font-weight: 700;
+            font-size: 22px;
+            color: #4fd1c5;
+        }
+
+        .pay-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #4fd1c5 0%, #2c9b8f 100%);
+            border: none;
+            border-radius: 100px;
+            padding: 18px 22px;
+            font-weight: 800;
+            font-size: 20px;
+            color: #0b1a2e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 12px 24px rgba(79, 209, 197, 0.3);
+            transition: all 0.15s;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .pay-btn:active {
+            transform: scale(0.97);
+            box-shadow: 0 6px 12px rgba(79, 209, 197, 0.3);
+        }
+
+        .pay-btn i {
+            font-size: 22px;
+        }
+
+        .pay-btn:disabled {
+            opacity: 0.5;
+            filter: grayscale(0.6);
+            pointer-events: none;
+            box-shadow: none;
+        }
+
+        .info-note {
+            text-align: center;
+            color: #7f95ab;
+            font-size: 13px;
+            margin-top: 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .info-note i {
+            color: #4fd1c5;
+            font-size: 12px;
+        }
+
+        .info-note .till-highlight {
+            color: #ffffff;
+            font-weight: 800;
+            background: #1b3b4b;
+            padding: 3px 12px;
+            border-radius: 40px;
+            letter-spacing: 0.5px;
+        }
+
+        /* message overlay */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.9);
+            background: #1e2f40;
+            border-left: 6px solid #4fd1c5;
+            color: white;
+            padding: 16px 26px;
+            border-radius: 60px;
+            font-weight: 600;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+            z-index: 999;
+            max-width: 90vw;
+            text-align: center;
+            border: 1px solid rgba(79, 209, 197, 0.3);
+            backdrop-filter: blur(20px);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+            pointer-events: auto;
+        }
+
+        .toast i {
+            margin-right: 10px;
+            color: #4fd1c5;
+        }
+
+        /* small tweaks */
+        .bonus-label {
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-wifi"></i>
+                <span>SwiftNet</span>
+            </div>
+            <div class="till-badge">
+                <i class="fas fa-store"></i> Till <strong>6977943</strong>
+            </div>
+        </div>
+
+        <div class="status">
+            <div class="status-left">
+                <i class="fas fa-signal"></i> WiFi ready
+            </div>
+            <div class="status-right">
+                <i class="fas fa-clock"></i> <span id="timeLeft">00:00:00</span>
+            </div>
+        </div>
+
+        <!-- packages grid -->
+        <div class="section-title">
+            <i class="fas fa-box-open"></i> Choose package
+        </div>
+        <div class="packages-grid" id="packagesGrid"></div>
+
+        <!-- purchase section -->
+        <div class="purchase-area">
+            <div class="selected-summary">
+                <span><i class="fas fa-check-circle"></i> Selected</span>
+                <span id="selectedPrice" class="price-tag">5 KES</span>
+            </div>
+            <button class="pay-btn" id="payBtn">
+                <i class="fas fa-mobile-alt"></i> Pay with M-Pesa
+            </button>
+        </div>
+
+        <div class="info-note">
+            <i class="fas fa-arrow-right"></i> Payment to <span class="till-highlight">Till 6977943</span>
+            <i class="fas fa-lock"></i> secure
+        </div>
+    </div>
+
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i> <span id="toastMsg">Payment successful! Time added.</span>
+    </div>
+
+    <script>
+        (function() {
+            // ----- PACKAGE DATA (extra time included) -----
+            const packages = [
+                { id: 'h1', name: 'Hourly', price: 5, baseMinutes: 60, bonusMinutes: 10, icon: 'fa-bolt' },
+                { id: 'h3', name: '3 Hours', price: 12, baseMinutes: 180, bonusMinutes: 25, icon: 'fa-clock' },
+                { id: 'd1', name: 'Daily', price: 25, baseMinutes: 1440, bonusMinutes: 120, icon: 'fa-sun' },
+                { id: 'w1', name: 'Weekly', price: 80, baseMinutes: 10080, bonusMinutes: 720, icon: 'fa-calendar-week' },
+                { id: 'm1', name: 'Monthly', price: 250, baseMinutes: 43200, bonusMinutes: 4320, icon: 'fa-calendar-alt' }
+            ];
+
+            // ----- STATE -----
+            let selectedPackageId = 'h1';           // default hourly
+            let timeBalanceSeconds = 0;              // current active time in seconds
+            let intervalId = null;
+            const TILL_NUMBER = '6977943';
+
+            // DOM elements
+            const packagesGrid = document.getElementById('packagesGrid');
+            const selectedPriceEl = document.getElementById('selectedPrice');
+            const payBtn = document.getElementById('payBtn');
+            const timeLeftEl = document.getElementById('timeLeft');
+            const toastEl = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+
+            // ----- HELPER FUNCTIONS -----
+            function formatSeconds(sec) {
+                if (sec < 0) sec = 0;
+                const h = Math.floor(sec / 3600);
+                const m = Math.floor((sec % 3600) / 60);
+                const s = Math.floor(sec % 60);
+                return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            }
+
+            // update the time display and check expiry
+            function updateTimeDisplay() {
+                if (timeBalanceSeconds > 0) {
+                    timeBalanceSeconds--;
+                    if (timeBalanceSeconds < 0) timeBalanceSeconds = 0;
+                }
+                timeLeftEl.textContent = formatSeconds(timeBalanceSeconds);
+
+                // if time just ran out, we could show a subtle message (optional)
+                if (timeBalanceSeconds === 0 && intervalId) {
+                    // do not stop interval, but maybe you want to
+                }
+            }
+
+            // start or restart the countdown interval (1 second)
+            function startTimer() {
+                if (intervalId) clearInterval(intervalId);
+                intervalId = setInterval(updateTimeDisplay, 1000);
+            }
+
+            // add time to balance (in seconds)
+            function addTime(seconds) {
+                timeBalanceSeconds += seconds;
+                updateTimeDisplay(); // immediate refresh
+            }
+
+            // show toast message
+            function showToast(message, isError = false) {
+                toastMsg.textContent = message;
+                toastEl.style.borderLeftColor = isError ? '#f87171' : '#4fd1c5';
+                toastEl.querySelector('i').className = isError ? 'fas fa-exclamation-circle' : 'fas fa-check-circle';
+                toastEl.classList.add('show');
+                setTimeout(() => {
+                    toastEl.classList.remove('show');
+                }, 2800);
+            }
+
+            // ----- RENDER PACKAGES -----
+            function renderPackages() {
+                packagesGrid.innerHTML = '';
+                packages.forEach(pkg => {
+                    const totalMinutes = pkg.baseMinutes + pkg.bonusMinutes;
+                    const totalHours = (totalMinutes / 60).toFixed(0);
+                    let durationText = '';
+                    if (pkg.id === 'h1') durationText = '1 hr';
+                    else if (pkg.id === 'h3') durationText = '3 hrs';
+                    else if (pkg.id === 'd1') durationText = '24 hrs';
+                    else if (pkg.id === 'w1') durationText = '7 days';
+                    else if (pkg.id === 'm1') durationText = '30 days';
+
+                    const bonusDisplay = pkg.bonusMinutes >= 60 
+                        ? `${Math.floor(pkg.bonusMinutes / 60)}h ${pkg.bonusMinutes % 60}m` 
+                        : `${pkg.bonusMinutes}m`;
+
+                    const div = document.createElement('div');
+                    div.className = `package ${selectedPackageId === pkg.id ? 'selected' : ''}`;
+                    div.dataset.id = pkg.id;
+                    div.innerHTML = `
+                        <div class="package-left">
+                            <div class="package-name">
+                                <i class="fas ${pkg.icon}"></i> ${pkg.name}
+                            </div>
+                            <div class="package-detail">
+                                <i class="fas fa-hourglass-half"></i> ${durationText} 
+                                <span class="bonus"><i class="fas fa-gift"></i> +${bonusDisplay}</span>
+                            </div>
+                        </div>
+                        <div class="package-price">
+                            <span class="currency">KSh</span>${pkg.price}<small>${pkg.id === 'm1' ? '/mo' : ''}</small>
+                        </div>
+                    `;
+                    div.addEventListener('click', () => selectPackage(pkg.id));
+                    packagesGrid.appendChild(div);
+                });
+            }
+
+            // select package by id
+            function selectPackage(id) {
+                selectedPackageId = id;
+                // update selected class
+                document.querySelectorAll('.package').forEach(el => {
+                    el.classList.toggle('selected', el.dataset.id === id);
+                });
+                // update price display
+                const pkg = packages.find(p => p.id === id);
+                if (pkg) {
+                    selectedPriceEl.textContent = `${pkg.price} KES`;
+                }
+            }
+
+            // get selected package object
+            function getSelectedPackage() {
+                return packages.find(p => p.id === selectedPackageId) || packages[0];
+            }
+
+            // ----- PAYMENT / PURCHASE -----
+            function handlePayment() {
+                const pkg = getSelectedPackage();
+                // simulate mobile money payment (realistic M-Pesa style)
+                // in production you'd integrate with payment API / STK push, but here we simulate.
+
+                // disable button briefly to prevent double click
+                payBtn.disabled = true;
+                payBtn.innerHTML = `<i class="fas fa-spinner fa-pulse"></i> Processing...`;
+
+                // Simulate network / payment gateway delay
+                setTimeout(() => {
+                    // Payment "success" – add bonus time
+                    const totalMinutes = pkg.baseMinutes + pkg.bonusMinutes;
+                    const secondsToAdd = totalMinutes * 60;
+
+                    // Add time
+                    addTime(secondsToAdd);
+
+                    // Show success toast
+                    showToast(`✅ KSh ${pkg.price} paid to Till ${TILL_NUMBER}. +${Math.floor(totalMinutes/60)}h ${totalMinutes%60}m added!`);
+
+                    // Reset button
+                    payBtn.disabled = false;
+                    payBtn.innerHTML = `<i class="fas fa-mobile-alt"></i> Pay with M-Pesa`;
+
+                    // optional: also update a "last purchase" note? no need
+                }, 1300);
+            }
+
+            // ----- INIT -----
+            function init() {
+                renderPackages();
+                // pre-select the hourly package
+                selectPackage('h1');
+
+                // Initialize time balance with some extra minutes so UI isn't empty (simulate a small starter)
+                // You can set to 0, but we add 5 minutes as a "welcome bonus" to show it's working.
+                // In a real scenario, time starts at 0. We'll add 5 minutes (300 sec) to demonstrate.
+                // But you may re
